@@ -1,0 +1,102 @@
+Step 1 – Create a Deployment
+kubectl create deployment myapp --image=nginx:latest
+
+Check deployment:
+
+kubectl get deployments
+
+Check running pods:
+
+kubectl get pods
+Expected Output
+NAME    READY   UP-TO-DATE   AVAILABLE   AGE
+myapp   1/1     1            1           10s
+Step 2 – Scale the Deployment
+Scale Up to 3 Replicas
+kubectl scale deployment myapp --replicas=3
+
+Verify pods:
+
+kubectl get pods
+Output
+myapp-xxxxx   Running
+myapp-yyyyy   Running
+myapp-zzzzz   Running
+Scale Down to 1 Replica
+kubectl scale deployment myapp --replicas=1
+
+Check again:
+
+kubectl get pods
+Step 3 – Expose Deployment as Service
+kubectl expose deployment myapp --port=80 --type=NodePort
+
+Check services:
+
+kubectl get services
+Output
+NAME         TYPE       CLUSTER-IP      EXTERNAL-IP   PORT(S)
+myapp        NodePort   10.x.x.x        <none>        80:3xxxx/TCP
+Step 4 – Inspect Resources
+Describe Pod
+kubectl describe pod <pod-name>
+
+Example:
+
+kubectl describe pod myapp-6f7d8d4f5f-abcde
+
+Shows:
+
+Events
+Status
+IP Address
+Container details
+Restart count
+View Logs
+kubectl logs <pod-name>
+
+Example:
+
+kubectl logs myapp-6f7d8d4f5f-abcde
+Step 5 – Clean Up Resources
+
+Delete deployment:
+
+kubectl delete deployment myapp
+
+Delete service:
+
+kubectl delete service myapp
+Step 6 – Create Deployment Using YAML Manifest
+deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: myapp
+
+spec:
+  replicas: 2
+
+  selector:
+    matchLabels:
+      app: myapp
+
+  template:
+    metadata:
+      labels:
+        app: myapp
+
+    spec:
+      containers:
+      - name: myapp
+        image: nginx:latest
+
+        ports:
+        - containerPort: 80
+Apply YAML File
+kubectl apply -f deployment.yaml
+
+Check all resources:
+
+kubectl get all

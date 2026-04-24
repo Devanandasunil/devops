@@ -1,0 +1,127 @@
+Step 1 – Start Jenkins Container
+# Create persistent volume
+docker volume create jenkins-data
+
+# Run Jenkins container
+docker run -d \
+--name jenkins \
+-p 8080:8080 -p 50000:50000 \
+-v jenkins-data:/var/jenkins_home \
+-v /var/run/docker.sock:/var/run/docker.sock \
+jenkins/jenkins:lts
+Get Initial Admin Password
+docker exec jenkins cat /var/jenkins_home/secrets/initialAdminPassword
+
+Open browser:
+
+http://localhost:8080
+
+Paste password and install suggested plugins.
+
+Then install:
+
+Docker Pipeline Plugin
+Step 2 – Install Docker CLI Inside Jenkins Container
+docker exec -u root jenkins bash -c \
+"apt-get update && apt-get install -y docker.io"
+Step 3 – Create Jenkinsfile in GitHub Repository Root
+pipeline {
+    agent any
+
+    environment {
+        IMAGE_NAME = "myapp"
+        DOCKER_HUB_USER = "your-dockerhub-username"
+    }
+
+    stages {
+
+        stage('Clone Source Code') {
+            steps {
+                git branch: 'main',
+                url: 'https://github.com/yourusername/yourrepo.git'
+            }
+        }
+
+        stage('Build Docker Image') {
+            steps {
+                sh 'docker build -t $DOCKER_HUB_USER/$IMAGE_NAME:latest .'
+            }
+        }
+
+        stage('Push Docker Image') {
+            steps {
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'dockerhub-creds',
+                        usernameVariable: 'DOCKER_USER',
+                        passwordVariable: 'DOCKER_PASS'
+                    )
+                ]) {
+
+                    sh '''
+                    echo $DOCKER_PASS | docker login -u $DOCKER_USER --password-stdin
+                    docker push $DOCKER_HUB_USER/$IMAGE_NAME:latest
+                    '''
+                }
+            }
+        }
+
+        stage('Deploy Container') {
+            steps {
+                sh '''
+                docker stop myapp-container || true
+                docker rm myapp-container || true
+
+                docker run -d \
+                --name myapp-container \
+                -p 5000:5000 \
+                $DOCKER_HUB_USER/$IMAGE_NAME:latest
+                '''
+            }
+        }
+    }
+}
+Step 4 – Configure Jenkins Pipeline Job
+Create Pipeline
+Jenkins Dashboard → New Item
+
+Choose:
+
+Pipeline
+
+Enter name:
+
+Docker-App-Pipeline
+Configure Source Code
+
+Pipeline Section:
+
+Pipeline script from SCM
+
+SCM:
+
+Git
+
+Enter GitHub Repo URL:
+
+https://github.com/yourusername/yourrepo.git
+
+Branch:
+
+main
+Add Docker Hub Credentials
+
+Go to:
+
+Manage Jenkins → Credentials
+
+Add:
+
+Username = Docker Hub Username
+Password = Docker Hub Token
+ID = dockerhub-creds
+Step 5 – Build Pipeline
+
+Click:
+
+Build Now

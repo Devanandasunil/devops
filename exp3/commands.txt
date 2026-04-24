@@ -1,0 +1,13 @@
+python app.py
+
+
+#Expected:
+
+#Running on http://127.0.0.1:5000/
+
+curl -X POST http://localhost:5000/students -H "Content-Type: application/json" -d "{\"name\":\"Alice\",\"roll\":\"CS001\"}"
+
+
+curl http://localhost:5000/students
+
+curl -X DELETE http://localhost:5000/students/1
