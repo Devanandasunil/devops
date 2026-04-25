@@ -1,5 +1,7 @@
 Step 1 — Create Python App
+
 app.py
+
 from flask import Flask
 
 app = Flask(__name__)
@@ -10,9 +12,12 @@ def home():
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5000)
+
 requirements.txt
 flask
+
 Dockerfile
+
 FROM python:3.11-slim
 
 WORKDIR /app
@@ -34,6 +39,7 @@ mkdir .github
 mkdir .github\workflows
 notepad .github\workflows\docker-publish.yml
 Step 3 — Paste Workflow Code
+
 name: Build and Push Docker Image
 
 on:
@@ -61,6 +67,7 @@ jobs:
       - name: Push to Docker Hub
         run: docker push ${{ secrets.DOCKER_USERNAME }}/python-app:latest
 
+
 Save file.
 
 Step 4 — Add GitHub Secrets
@@ -85,6 +92,7 @@ Step 5 — Push Code to GitHub
 git add .
 git commit -m "Added GitHub Actions CI pipeline"
 git push origin main
+
 Step 6 — Check GitHub Actions
 
 Go to:

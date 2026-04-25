@@ -1,19 +1,25 @@
-Step 2 – Python Application
-app.py
-from flask import Flask
+🧱 STEP 1: Create Project Files
 
+Create folder:
+
+python-docker-app/
+
+✅ app.py
+from flask import Flask
 app = Flask(__name__)
 
 @app.route('/')
 def home():
-    return "Hello from Docker + GitHub Actions!"
+    return "Hello from GitHub Actions!"
 
-if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000)
-requirements.txt
+if __name__ == '__main__':
+    app.run(host='0.0.0.0', port=5000)
+
+✅ requirements.txt
 flask
-Step 3 – Create Dockerfile
-FROM python:3.10
+
+✅ Dockerfile
+FROM python:3.11-slim
 
 WORKDIR /app
 
@@ -25,41 +31,28 @@ COPY . .
 EXPOSE 5000
 
 CMD ["python", "app.py"]
-Step 4 – Add GitHub Secrets
+⚙️ STEP 2: Create GitHub Actions Workflow
 
-Go to:
+Create folders:
 
-GitHub Repository → Settings → Secrets and variables → Actions
+mkdir -p .github/workflows
 
-Create:
+✅ File: .github/workflows/build-push.yml
 
-Secret Name	Value
-DOCKER_USERNAME	Your Docker Hub username
-DOCKER_PASSWORD	Docker Hub access token
-Step 5 – Create GitHub Actions Workflow
-File Path
-.github/workflows/build-push.yml
-build-push.yml
 name: Docker Build & Push
 
 on:
   push:
-    branches:
-      - main
-
+    branches: [ main ]
   pull_request:
-    branches:
-      - main
+    branches: [ main ]
 
 jobs:
   docker:
-
     runs-on: ubuntu-latest
 
     steps:
-
-      - name: Checkout Source Code
-        uses: actions/checkout@v3
+      - uses: actions/checkout@v3
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -70,46 +63,80 @@ jobs:
           username: ${{ secrets.DOCKER_USERNAME }}
           password: ${{ secrets.DOCKER_PASSWORD }}
 
-      - name: Build and Push Docker Image
+      - name: Build and push
         uses: docker/build-push-action@v5
         with:
           context: .
           push: true
           tags: ${{ secrets.DOCKER_USERNAME }}/python-app:latest
-Step 6 – Push Code to GitHub
+
+🔐 STEP 3: Add Secrets in GitHub
+
+Go to your repo in GitHub:
+
+👉 Settings → Secrets and variables → Actions → New repository secret
+
+Add:
+
+1️⃣
+
+Name:
+
+DOCKER_USERNAME
+
+Value:
+
+your Docker Hub username
+
+2️⃣
+
+Name:
+
+DOCKER_PASSWORD
+
+Value:
+
+your Docker Hub password
+
+🧑‍💻 STEP 4: Push Project to GitHub
+
+Initialize Git
 git init
 git add .
-git commit -m "Initial commit"
+git commit -m "GitHub Actions Docker pipeline"
+Connect repo
 git branch -M main
-git remote add origin https://github.com/username/repo.git
+git remote add origin https://github.com/yourusername/python-docker-app.git
 git push -u origin main
-Step 7 – Workflow Execution
 
-After pushing code:
+🚀 STEP 5: Trigger Pipeline
+
+👉 When you push code:
+
+GitHub Actions runs automatically
+Builds Docker image
+Pushes to Docker Hub
+🔍 Check Workflow
 
 Go to:
+👉 GitHub repo → Actions tab
 
-GitHub Repository → Actions Tab
+You’ll see:
 
-You will see:
+Docker Build & Push → Running / Success
+📦 Final Output
 
-Docker Build & Push
-Expected Output
-✓ Checkout completed
-✓ Docker login successful
-✓ Image built successfully
-✓ Image pushed to Docker Hub
-✓ Workflow completed
-Docker Hub Result
+Go to Docker Hub
 
-Image available as:
+✔ You will see:
 
-dockerhubusername/python-app:latest
-
-Pull image:
-
-docker pull yourusername/python-app:latest
-
-Run container:
-
-docker run -d -p 5000:5000 yourusername/python-app:latest
+yourusername/python-app:latest
+📁 Final Folder Structure
+python-docker-app/
+│
+├── app.py
+├── requirements.txt
+├── Dockerfile
+└── .github/
+    └── workflows/
+        └── build-push.yml

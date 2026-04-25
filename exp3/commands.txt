@@ -1,13 +1,72 @@
+📄 Step 1: Create app.py
+
+from flask import Flask, request, jsonify
+
+app = Flask(__name__)
+
+students = {}
+next_id = 1
+
+# Get all students
+@app.route('/students', methods=['GET'])
+def get_students():
+    return jsonify(list(students.values()))
+
+# Add a student
+@app.route('/students', methods=['POST'])
+def add_student():
+    global next_id
+    data = request.get_json()
+    
+    student = {
+        'id': next_id,
+        'name': data['name'],
+        'roll': data['roll']
+    }
+    
+    students[next_id] = student
+    next_id += 1
+    
+    return jsonify(student), 201
+
+# Delete a student
+@app.route('/students/<int:sid>', methods=['DELETE'])
+def delete_student(sid):
+    students.pop(sid, None)
+    return jsonify({'msg': 'Deleted'})
+
+if __name__ == '__main__':
+    app.run(debug=True)
+⚙️ Step 2: Install Flask
+pip install flask
+
+▶️ Step 3: Run the Application
+
 python app.py
 
+👉 Server starts at:
 
-#Expected:
+http://localhost:5000
 
-#Running on http://127.0.0.1:5000/
+🧪 Step 4: Test Using curl (VERY IMPORTANT)
+➤ Add Student
 
-curl -X POST http://localhost:5000/students -H "Content-Type: application/json" -d "{\"name\":\"Alice\",\"roll\":\"CS001\"}"
+curl -X POST http://localhost:5000/students \
+-H "Content-Type: application/json" \
+-d "{\"name\":\"Alice\",\"roll\":\"CS001\"}"
 
-
+➤ View Students
 curl http://localhost:5000/students
 
+✅ Output:
+
+[
+  {
+    "id": 1,
+    "name": "Alice",
+    "roll": "CS001"
+  }
+]
+
+➤ Delete Student
 curl -X DELETE http://localhost:5000/students/1

@@ -1,6 +1,103 @@
-docker build -t <dockerhub-username>/flask-app:latest .
-# Test locally → visit http://localhost:5000
-docker run -d -p 5000:5000 <dockerhub-username>/flask-app:latest
-# Login and push
+🧱 PART 1: Create Flask App Files
+
+Create a new folder (example: flask-docker-app)
+
+1️⃣ app.py
+
+from flask import Flask
+app = Flask(__name__)
+
+@app.route('/')
+def home():
+    return "Hello from Dockerised Flask!"
+
+if __name__ == '__main__':
+    app.run(host='0.0.0.0', port=5000)
+
+2️⃣ requirements.txt
+flask
+
+3️⃣ Dockerfile
+FROM python:3.11-slim
+
+WORKDIR /app
+
+COPY requirements.txt .
+
+RUN pip install -r requirements.txt
+
+COPY . .
+
+EXPOSE 5000
+
+CMD ["python", "app.py"]
+
+🐳 PART 2: Install Docker
+
+Download and install:
+
+👉 Docker Desktop
+
+After installing:
+
+docker --version
+
+⚙️ PART 3: Build Docker Image
+
+Open terminal inside your project folder:
+
+docker build -t yourusername/flask-app:latest .
+
+👉 Replace yourusername with your Docker Hub username
+
+▶️ PART 4: Run Container Locally
+docker run -d -p 5000:5000 yourusername/flask-app:latest
+
+Now open browser:
+
+👉 http://localhost:5000
+
+✅ You should see:
+
+Hello from Dockerised Flask!
+
+🧪 PART 5: Check Running Container
+docker ps
+
+Stop container:
+
+docker stop <container_id>
+☁️ PART 6: Push to Docker Hub
+
+Go to 👉 Docker Hub and create an account
+
+🔐 Login
 docker login
-docker push <dockerhub-username>/flask-app:latest
+
+Enter username + password
+
+📤 Push Image
+docker push yourusername/flask-app:latest
+✅ Result
+
+Your image will appear in Docker Hub repository
+
+🧑‍💻 PART 7: Push Code to GitHub
+
+Go to 👉 GitHub
+
+Create new repo: flask-docker-app
+
+📁 Initialize Git
+
+Inside your project folder:
+
+git init
+git add .
+git commit -m "Initial commit - Flask Docker app"
+
+🔗 Connect to GitHub
+
+git remote add origin https://github.com/yourusername/flask-docker-app.git
+git branch -M main
+git push -u origin main

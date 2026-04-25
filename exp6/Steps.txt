@@ -1,74 +1,70 @@
-Step 1 – Create a Deployment
+⚙️ STEP 0: Setup Kubernetes
+
+1️⃣ Start Minikube
+minikube start
+
+2️⃣ Check cluster
+kubectl get nodes
+
+✅ Output: Node should be Ready
+
+🚀 STEP 1: Create Deployment (Imperative Method)
+
 kubectl create deployment myapp --image=nginx:latest
 
-Check deployment:
-
+🔍 Verify
 kubectl get deployments
-
-Check running pods:
-
 kubectl get pods
-Expected Output
-NAME    READY   UP-TO-DATE   AVAILABLE   AGE
-myapp   1/1     1            1           10s
-Step 2 – Scale the Deployment
-Scale Up to 3 Replicas
+
+✅ You’ll see:
+
+1 deployment
+1 running pod
+
+📈 STEP 2: Scale Deployment
+
+➤ Scale UP to 3 pods
 kubectl scale deployment myapp --replicas=3
 
-Verify pods:
+Check:
 
 kubectl get pods
-Output
-myapp-xxxxx   Running
-myapp-yyyyy   Running
-myapp-zzzzz   Running
-Scale Down to 1 Replica
+
+✅ 3 pods running
+
+➤ Scale DOWN to 1 pod
 kubectl scale deployment myapp --replicas=1
 
-Check again:
-
-kubectl get pods
-Step 3 – Expose Deployment as Service
+🌐 STEP 3: Expose Deployment
 kubectl expose deployment myapp --port=80 --type=NodePort
 
-Check services:
-
+🔍 Check service
 kubectl get services
-Output
-NAME         TYPE       CLUSTER-IP      EXTERNAL-IP   PORT(S)
-myapp        NodePort   10.x.x.x        <none>        80:3xxxx/TCP
-Step 4 – Inspect Resources
-Describe Pod
+
+🌍 Access app
+minikube service myapp
+
+👉 Browser opens automatically
+
+🧪 STEP 4: Inspect & Debug
+
+Get pod name
+kubectl get pods
+
+Describe pod
 kubectl describe pod <pod-name>
 
-Example:
-
-kubectl describe pod myapp-6f7d8d4f5f-abcde
-
-Shows:
-
-Events
-Status
-IP Address
-Container details
-Restart count
-View Logs
+View logs
 kubectl logs <pod-name>
 
-Example:
-
-kubectl logs myapp-6f7d8d4f5f-abcde
-Step 5 – Clean Up Resources
-
-Delete deployment:
-
+🧹 STEP 5: Clean Up
 kubectl delete deployment myapp
-
-Delete service:
-
 kubectl delete service myapp
-Step 6 – Create Deployment Using YAML Manifest
-deployment.yaml
+
+📄 STEP 6: YAML Method (Declarative Approach)
+
+1️⃣ Create file deployment.yaml
+
 apiVersion: apps/v1
 kind: Deployment
 
@@ -89,14 +85,56 @@ spec:
 
     spec:
       containers:
-      - name: myapp
-        image: nginx:latest
+        - name: myapp
+          image: nginx:latest
+          ports:
+            - containerPort: 80
 
-        ports:
-        - containerPort: 80
-Apply YAML File
+2️⃣ Apply YAML
 kubectl apply -f deployment.yaml
 
-Check all resources:
-
+3️⃣ Verify all resources
 kubectl get all
+
+📁 STEP 7: Project Folder for GitHub
+
+Create folder:
+
+kubernetes-app/
+
+Inside:
+
+kubernetes-app/
+│
+└── deployment.yaml
+
+🧑‍💻 STEP 8: Push to GitHub
+
+Go to GitHub → create repo
+Example name:
+
+kubernetes-app
+Run these commands:
+
+git init
+git add .
+git commit -m "Kubernetes deployment YAML"
+git branch -M main
+git remote add origin https://github.com/yourusername/kubernetes-app.git
+git push -u origin main
+
+🔄 What Happens Internally
+Deployment creates and manages pods
+Pods run nginx containers
+Scaling changes pod count
+Service exposes app
+YAML defines desired state
+
+🌐 Expected Output
+kubectl get pods
+
+✔ Shows running pods
+
+kubectl get services
+
+✔ Shows NodePort service
